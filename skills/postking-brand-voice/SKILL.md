@@ -29,7 +29,7 @@ This skill needs only these 5 tools out of PostKing's 200+:
 - `list_voices` — list saved voice profiles with their IDs.
 - `rewrite_with_voice` — rewrite arbitrary text in a specific saved voice.
 - `rewrite_text` — general rewrite, optionally applying a voice profile.
-- `humanize_text` — de-slop pass: replaces stock LLM phrasing (filler, hedges, canned transitions) with plainer, more specific prose.
+- `humanize_text` — de-slop pass: replaces stock LLM phrasing (filler, hedges, canned transitions) with plainer, more specific prose. Costs credits by length (3 / 8 / 20 / 35), more with a voice.
 - `check_ai_content` — diagnostic: flags passages that read as generic or templated, so a human can revise them.
 
 ## Prerequisites

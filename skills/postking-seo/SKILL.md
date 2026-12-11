@@ -63,6 +63,7 @@ This skill needs 15 tools out of PostKing's 200+:
 
 - `seo_list_keywords` — list the brand's scored keyword set (keyword, volume, KD, intent).
 - `seo_get_market_settings` / `seo_set_market_settings` — read/configure the (location, language) SEO markets keyword research draws from; prerequisite for a language-scoped `seo_generate_keywords` call (see step 2).
+- `seo_get_source_policy` / `seo_set_source_policy` — read/change which sites articles may link to. Default ON ("only link to primary sources": government/regulator, academic, original-research publishers, standards bodies, a platform's own docs, the brand's own pages; never competitors, other vendors, user posts or video sites). `allowDomains` / `blockDomains` replace the whole list (blocked wins; registered competitors are always blocked). Pass `url` to `seo_get_source_policy` to ask whether one link would be allowed. Affects future briefs, articles and refreshes only; paid plan.
 - `seo_estimate_research_cost` — read-only cost + `pairCount` preview for one language before running a language-scoped pull.
 - `seo_gap` — gap analysis: high-value topics not yet covered.
 - `seo_competitor` — competitor content diff against a domain.
@@ -133,6 +134,23 @@ Overrides the reconcile always respects (use `seo_roadmap_edit` `action`):
 - `remove` — hide it and never re-create it (a keyword or topic the user does not want).
 
 CLI: `pking seo search-data` (status), `pking seo search-data reconcile`, `pking seo roadmap --type refresh`, `pking seo roadmap --status ignored`, `pking seo roadmap brief <id> [--no-wait]` (create the brief), `pking seo roadmap edit <id> --action <restore|pin|unpin|remove|start> [--no-wait]`; `pking seo clusters` shows the demand tag.
+
+## Google AI Overview / AI Mode traffic (Search Console connected)
+
+Google Search Console reports how often the brand's pages appear in Google's AI answers (AI Overviews and AI Mode) separately from classic results. Read it with one tool:
+
+- `search_google_ai({ days?, limit?, detail?, brandId? })` — `days` is 7, 28, 90 or 180 (default 28). Returns `totals` (AI vs classic clicks, impressions, CTR, and `aiShareOfImpressions`), `previousTotals` for the previous equal period, `bySurface`, `topPages` (the pages shown in AI answers: aiImpressions, aiClicks, aiCtr, aiShare, and at `detail: "medium"` classic numbers and period deltas), and `probe` (see below). Free; reads synced data only.
+- `search_page_performance({ url })` — now includes `googleAi` for that one page (aiClicks, aiImpressions, aiCtr, classicClicks, classicImpressions, aiShare), or null when the page has no AI rows.
+
+Use it when the user asks "how is my AI Overview traffic", "which pages show up in Google's AI answers", or "is AI taking my clicks" (compare `totals.ai` and `totals.classic` against `previousTotals`).
+
+Read the numbers with these limits in mind:
+- Google gives **no position and no query breakdown** for AI data, only clicks and impressions per page and day. Do not promise "the queries that trigger AI Overviews"; use `search_page_performance` `queries` for classic results.
+- Data starts 2026-05-18 (`dataFloor`). A longer window is clamped to it (`windowClampedToFloor: true`), and when the previous period is shorter than the current one `previousComparable` is false: do not report a trend then.
+- `hasData: false` means nothing is recorded yet (no Search Console website connection, or the backfill has not finished). Check `search_sources` first.
+- `probe` compares PostKing's own paid Google AI Overview probe (`search_ai_visibility`) against Google's data: `both`, `probeOnly`, `gscOnly` page counts and `agreement` (0..1 overlap). `gscOnly` pages are real AI exposure the probe's prompts missed; `probeOnly` pages are cited in a sampled answer but have no AI impressions in Search Console yet. Use it to judge how much to trust the probe, not as a ranking.
+
+CLI: `pking search-performance google-ai [--days 28] [--limit 10] [--json]`.
 
 ## Cluster / keyword / roadmap housekeeping (optional)
 
